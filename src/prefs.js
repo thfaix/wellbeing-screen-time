@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -22,6 +23,13 @@ function choiceRow(settings, key, title, choices, subtitle = null) {
     return row;
 }
 
+// An on/off row for a boolean key.
+function switchRow(settings, key, title) {
+    const row = new Adw.SwitchRow({title});
+    settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+    return row;
+}
+
 export default class WellbeingScreenTimePrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
@@ -32,12 +40,17 @@ export default class WellbeingScreenTimePrefs extends ExtensionPreferences {
         page.add(group);
         window.add(page);
 
-        group.add(choiceRow(settings, 'text-color', 'Text color', COLORS));
-
-        const boldRow = new Adw.SwitchRow({title: 'Bold text'});
-        settings.bind('text-bold', boldRow, 'active', 0);
-        group.add(boldRow);
-
+        // In the order they appear in the top bar: icon, gauge, time.
+        group.add(switchRow(settings, 'show-icon', 'Wellbeing icon'));
         group.add(choiceRow(settings, 'gauge', 'Gauge', GAUGES, 'Fills toward the Wellbeing daily limit'));
+        group.add(switchRow(settings, 'show-time', 'Time spent'));
+
+        // The text options only matter while the time is shown.
+        const colorRow = choiceRow(settings, 'text-color', 'Text color', COLORS);
+        const boldRow = switchRow(settings, 'text-bold', 'Bold text');
+        for (const row of [colorRow, boldRow]) {
+            settings.bind('show-time', row, 'sensitive', Gio.SettingsBindFlags.GET);
+            group.add(row);
+        }
     }
 }

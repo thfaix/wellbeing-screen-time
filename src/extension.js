@@ -128,6 +128,8 @@ class Indicator extends PanelMenu.Button {
         this._extension = extension;
 
         const box = new St.BoxLayout({style_class: 'wst-panel'});
+        this._icon = new St.Icon({icon_name: 'org.gnome.Settings-wellbeing-symbolic', style_class: 'system-status-icon'});
+        box.add_child(this._icon);
         this._ring = new Ring();
         this._panelBar = new Bar('wst-panel-bar');
         this._label = new St.Label({text: '…', style_class: 'wst-panel-time', y_align: Clutter.ActorAlign.CENTER});
@@ -139,9 +141,11 @@ class Indicator extends PanelMenu.Button {
         this._buildPopup();
     }
 
-    // The options from the preferences window: text color and weight, and
-    // which gauge (circle, bar or none) sits before the time.
+    // The options from the preferences window: the Wellbeing icon, which
+    // gauge (circle, bar or none), and the time with its color and weight.
     applySettings(settings) {
+        this._icon.visible = settings.get_boolean('show-icon');
+        this._label.visible = settings.get_boolean('show-time');
         const color = TEXT_COLORS[settings.get_string('text-color')] ?? TEXT_COLORS.white;
         const bold = settings.get_boolean('text-bold');
         this._label.style = `color: ${color}; font-weight: ${bold ? 'bold' : 'normal'};`;

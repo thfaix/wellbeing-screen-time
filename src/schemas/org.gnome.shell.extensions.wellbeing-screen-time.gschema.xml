@@ -23,5 +23,13 @@
       <default>'circle'</default>
       <summary>Top bar gauge: circle, bar or none</summary>
     </key>
+    <key name="show-icon" type="b">
+      <default>false</default>
+      <summary>Show the Wellbeing icon before the gauge</summary>
+    </key>
+    <key name="show-time" type="b">
+      <default>true</default>
+      <summary>Show today's time next to the gauge</summary>
+    </key>
   </schema>
 </schemalist>
