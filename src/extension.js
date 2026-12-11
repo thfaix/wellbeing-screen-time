@@ -34,6 +34,8 @@ const COLORS = {
     crit: [0xe0 / 255, 0x1b / 255, 0x24 / 255, 1],
 };
 const VERTICAL = {orientation: Clutter.Orientation.VERTICAL};
+// The text-color setting's choices.
+const TEXT_COLORS = {white: '#ffffff', grey: '#9a9996'};
 
 // Today's share of the daily limit as a ring, drawn with Cairo.
 const Ring = GObject.registerClass(
@@ -140,9 +142,9 @@ class Indicator extends PanelMenu.Button {
     // The options from the preferences window: text color and weight, and
     // which gauge (circle, bar or none) sits before the time.
     applySettings(settings) {
-        const color = settings.get_string('text-color');
+        const color = TEXT_COLORS[settings.get_string('text-color')] ?? TEXT_COLORS.white;
         const bold = settings.get_boolean('text-bold');
-        this._label.style = `${color ? `color: ${color}; ` : ''}font-weight: ${bold ? 'bold' : 'normal'};`;
+        this._label.style = `color: ${color}; font-weight: ${bold ? 'bold' : 'normal'};`;
         const gauge = settings.get_string('gauge');
         this._ring.visible = gauge === 'circle';
         this._panelBar.root.visible = gauge === 'bar';
@@ -205,7 +207,13 @@ class Indicator extends PanelMenu.Button {
             Util.spawn(['gnome-control-center', 'wellbeing']);
         });
         footer.add_child(settings);
-        const prefs = new St.Button({label: 'Preferences', style_class: 'wst-link', can_focus: true});
+        const prefs = new St.Button({
+            child: new St.Icon({icon_name: 'emblem-system-symbolic', icon_size: 16}),
+            style_class: 'wst-link',
+            accessible_name: 'Preferences',
+            can_focus: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         prefs.connect('clicked', () => {
             this.menu.close();
             this._extension.openPreferences();
