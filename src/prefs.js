@@ -9,6 +9,7 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 const COLORS = [['white', 'White'], ['grey', 'Grey']];
+const FORMATS = [['hm', '08h40m'], ['colon-hm', '08:40']];
 const GAUGES = [['circle', 'Circle'], ['bar', 'Bar'], ['none', 'None']];
 
 // A drop-down row for a string key with a fixed list of [value, label].
@@ -46,9 +47,14 @@ export default class WellbeingScreenTimePrefs extends ExtensionPreferences {
         group.add(switchRow(settings, 'show-time', 'Time spent'));
 
         // The text options only matter while the time is shown.
+        const formatRow = choiceRow(settings, 'time-format', 'Time format', FORMATS);
         const colorRow = choiceRow(settings, 'text-color', 'Text color', COLORS);
         const boldRow = switchRow(settings, 'text-bold', 'Bold text');
-        for (const row of [colorRow, boldRow]) {
+        const sizeRow = Adw.SpinRow.new_with_range(6, 24, 1);
+        sizeRow.title = 'Font size';
+        sizeRow.subtitle = 'In points';
+        settings.bind('font-size', sizeRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        for (const row of [formatRow, colorRow, boldRow, sizeRow]) {
             settings.bind('show-time', row, 'sensitive', Gio.SettingsBindFlags.GET);
             group.add(row);
         }

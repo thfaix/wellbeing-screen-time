@@ -31,5 +31,18 @@
       <default>true</default>
       <summary>Show today's time next to the gauge</summary>
     </key>
+    <key name="font-size" type="i">
+      <range min="6" max="24"/>
+      <default>11</default>
+      <summary>Top bar text size, in points</summary>
+    </key>
+    <key name="time-format" type="s">
+      <choices>
+        <choice value="hm"/>
+        <choice value="colon-hm"/>
+      </choices>
+      <default>'hm'</default>
+      <summary>Top bar time format: 08h40m or 08:40</summary>
+    </key>
   </schema>
 </schemalist>

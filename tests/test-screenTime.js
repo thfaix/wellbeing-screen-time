@@ -1,5 +1,5 @@
 // Run with: gjs -m tests/test-screenTime.js
-import {activeSpans, secondsBetween, dayBounds, historyStart, formatDuration, level} from '../src/lib/screenTime.js';
+import {activeSpans, secondsBetween, dayBounds, historyStart, formatDuration, formatTime, level} from '../src/lib/screenTime.js';
 
 let failures = 0;
 function eq(actual, expected, name) {
@@ -21,6 +21,13 @@ eq(formatDuration(5 * 60), '0h05m', 'format pads minutes');
 eq(formatDuration(0), '0h00m', 'format zero');
 eq(formatDuration(-10), '0h00m', 'format negative');
 eq(formatDuration(25 * 3600), '25h00m', 'format past a day');
+
+const t = 8 * 3600 + 40 * 60 + 23;
+eq(formatTime(t, 'hm'), '08h40m', 'time hm');
+eq(formatTime(t, 'colon-hm'), '08:40', 'time colon-hm');
+eq(formatTime(t, 'bogus'), '08h40m', 'time unknown format');
+eq(formatTime(65, 'colon-hm'), '00:01', 'time pads hours');
+eq(formatTime(26 * 3600, 'colon-hm'), '26:00', 'time past a day');
 
 eq(activeSpans([on(100), off(200), on(300), off(350)], 1000), [[100, 200], [300, 350]], 'closed spans');
 eq(activeSpans([on(100), off(200), on(300)], 1000), [[100, 200], [300, 1000]], 'open span ends now');

@@ -62,6 +62,15 @@ export function formatDuration(secs) {
     return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}m`;
 }
 
+// The top bar's time formats (the time-format setting), for 31260 seconds:
+// hm '08h41m', colon-hm '08:41'.
+export function formatTime(secs, format) {
+    const minutes = Math.floor(Math.max(0, secs) / 60);
+    const h = String(Math.floor(minutes / 60)).padStart(2, '0');
+    const m = String(minutes % 60).padStart(2, '0');
+    return format === 'colon-hm' ? `${h}:${m}` : `${h}h${m}m`;
+}
+
 // 'ok' under 75% of the limit, 'warn' up to it, 'crit' past it.
 export function level(secs, limitSecs) {
     if (!(limitSecs > 0))

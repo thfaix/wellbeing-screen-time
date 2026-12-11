@@ -18,7 +18,7 @@ import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 
 import {
     HISTORY_FILE, activeSpans, secondsBetween, dayBounds, historyStart,
-    formatDuration, level,
+    formatDuration, formatTime, level,
 } from './lib/screenTime.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -142,13 +142,16 @@ class Indicator extends PanelMenu.Button {
     }
 
     // The options from the preferences window: the Wellbeing icon, which
-    // gauge (circle, bar or none), and the time with its color and weight.
+    // gauge (circle, bar or none), and the time with its format, color,
+    // weight and size.
     applySettings(settings) {
+        this._format = settings.get_string('time-format');
         this._icon.visible = settings.get_boolean('show-icon');
         this._label.visible = settings.get_boolean('show-time');
         const color = TEXT_COLORS[settings.get_string('text-color')] ?? TEXT_COLORS.white;
         const bold = settings.get_boolean('text-bold');
-        this._label.style = `color: ${color}; font-weight: ${bold ? 'bold' : 'normal'};`;
+        const size = settings.get_int('font-size');
+        this._label.style = `color: ${color}; font-weight: ${bold ? 'bold' : 'normal'}; font-size: ${size}pt;`;
         const gauge = settings.get_string('gauge');
         this._ring.visible = gauge === 'circle';
         this._panelBar.root.visible = gauge === 'bar';
@@ -237,7 +240,7 @@ class Indicator extends PanelMenu.Button {
         const todayLevel = level(todaySecs, limitSecs);
         const known = history !== null && historyEnabled;
 
-        this._label.text = known ? formatDuration(todaySecs) : '—';
+        this._label.text = known ? formatTime(todaySecs, this._format) : '—';
         this._ring.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
         this._panelBar.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
 
@@ -286,7 +289,10 @@ export default class WellbeingScreenTimeExtension extends Extension {
         this._indicator.applySettings(this._settings);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
 
-        this._settingsId = this._settings.connect('changed', () => this._indicator.applySettings(this._settings));
+        this._settingsId = this._settings.connect('changed', () => {
+            this._indicator.applySettings(this._settings);
+            this._refresh();
+        });
         this._limitsId = this._limits.connect('changed', () => this._refresh());
         this._indicator.menu.connect('open-state-changed', (_menu, open) => {
             if (open)
