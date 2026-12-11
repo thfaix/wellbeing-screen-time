@@ -1,4 +1,4 @@
-# Wellbeing Screen Time
+# Wellbeing Screen Time Monitor
 
 A GNOME Shell top bar indicator that shows today's screen time, as `08h40m`,
 from GNOME's own Wellbeing data, with a gauge that fills toward your daily

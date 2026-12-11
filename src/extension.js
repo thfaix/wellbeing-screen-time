@@ -1,5 +1,6 @@
-// Wellbeing Screen Time: today's screen time from GNOME Wellbeing in the
-// top bar, as '8h40m' next to a ring that fills toward the daily limit.
+// Wellbeing Screen Time Monitor: today's screen time from GNOME Wellbeing
+// in the top bar, as '08h40m' next to a gauge that fills toward the daily
+// limit.
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -126,7 +127,7 @@ class Bar {
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(extension) {
-        super._init(0.0, 'Wellbeing Screen Time');
+        super._init(0.0, 'Wellbeing Screen Time Monitor');
         this._extension = extension;
 
         const box = new St.BoxLayout({style_class: 'wst-panel'});
@@ -333,7 +334,7 @@ export default class WellbeingScreenTimeExtension extends Extension {
         } catch (e) {
             // Warn once per failure streak, not on every refresh.
             if (!this._warned && !e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
-                console.warn(`Wellbeing Screen Time: cannot read ${file.get_path()}: ${e.message}`);
+                console.warn(`Wellbeing Screen Time Monitor: cannot read ${file.get_path()}: ${e.message}`);
             this._warned = true;
         }
         // Disabled while the file was loading.
