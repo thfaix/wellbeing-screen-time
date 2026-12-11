@@ -1,5 +1,7 @@
 # Wellbeing Screen Time Monitor
 
+<img width="260" alt="Top bar indicator with its dropdown: today against the daily goal and the last 7 days" align="right" src="assets/screenshot-dropdown.png" />
+
 A GNOME Shell top bar indicator that shows today's screen time, as `08h40m`,
 from GNOME's own Wellbeing data, with a gauge that fills toward your daily
 limit.
