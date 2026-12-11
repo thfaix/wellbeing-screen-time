@@ -1,0 +1,54 @@
+/* Usage colors, as in Claude Code Usage Monitor: green, orange, red. */
+.wst-fill.wst-ok   { background-color: #33d17a; }
+.wst-fill.wst-warn { background-color: #ff7800; }
+.wst-fill.wst-crit { background-color: #e01b24; }
+.wst-track, .wst-fill { border-radius: 99px; }
+.wst-track { background-color: rgba(128, 128, 128, 0.3); }
+.wst-subtitle, .wst-caption, .wst-day-name { color: rgba(128, 128, 128, 1.0); }
+
+/* ===== panel ===== */
+.wst-panel { spacing: 5px; padding: 0 4px; }
+.wst-panel-time { font-weight: bold; font-feature-settings: "tnum"; }
+
+/* ===== popup ===== */
+.wst-popup { width: 300px; }
+.wst-header {
+    border-bottom: 1px solid rgba(128, 128, 128, 0.5);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+.wst-title { font-weight: bold; font-size: 12pt; }
+.wst-subtitle, .wst-caption { font-size: 9pt; }
+
+.wst-today { spacing: 5px; }
+.wst-today-name { font-size: 11pt; }
+.wst-today-time { font-weight: bold; font-size: 11pt; font-feature-settings: "tnum"; }
+.wst-today-track { width: 300px; height: 7px; }
+.wst-today-track .wst-fill { height: 7px; }
+
+.wst-days {
+    spacing: 6px;
+    border-top: 1px solid rgba(128, 128, 128, 0.5);
+    margin-top: 10px;
+    padding-top: 10px;
+}
+.wst-section { font-weight: bold; font-size: 10pt; }
+.wst-day { spacing: 8px; }
+.wst-day-name { width: 64px; font-size: 9pt; }
+.wst-day-track { width: 168px; height: 5px; }
+.wst-day-track .wst-fill { height: 5px; }
+.wst-day-time { width: 52px; text-align: right; font-size: 9pt; font-feature-settings: "tnum"; }
+
+.wst-footer {
+    border-top: 1px solid rgba(128, 128, 128, 0.5);
+    margin-top: 10px;
+    padding-top: 10px;
+}
+.wst-link {
+    font-size: 9pt;
+    font-weight: bold;
+    color: #62a0ea;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+.wst-link:hover { background-color: rgba(128, 128, 128, 0.2); }

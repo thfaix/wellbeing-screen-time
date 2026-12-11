@@ -1,0 +1,57 @@
+// Run with: gjs -m tests/test-screenTime.js
+import {activeSpans, secondsBetween, dayBounds, historyStart, formatDuration, level} from '../src/lib/screenTime.js';
+
+let failures = 0;
+function eq(actual, expected, name) {
+    const a = JSON.stringify(actual), e = JSON.stringify(expected);
+    if (a !== e) {
+        failures++;
+        print(`FAIL ${name}: got ${a}, expected ${e}`);
+    } else {
+        print(`ok   ${name}`);
+    }
+}
+
+const on = t => ({oldState: 0, newState: 1, wallTimeSecs: t});
+const off = t => ({oldState: 1, newState: 0, wallTimeSecs: t});
+
+eq(formatDuration(8 * 3600 + 40 * 60), '8h40m', 'format 8h40m');
+eq(formatDuration(8 * 3600 + 40 * 60 + 59), '8h40m', 'format drops seconds');
+eq(formatDuration(5 * 60), '0h05m', 'format pads minutes');
+eq(formatDuration(0), '0h00m', 'format zero');
+eq(formatDuration(-10), '0h00m', 'format negative');
+eq(formatDuration(25 * 3600), '25h00m', 'format past a day');
+
+eq(activeSpans([on(100), off(200), on(300), off(350)], 1000), [[100, 200], [300, 350]], 'closed spans');
+eq(activeSpans([on(100), off(200), on(300)], 1000), [[100, 200], [300, 1000]], 'open span ends now');
+eq(activeSpans([off(50), on(100), on(150), off(200)], 1000), [[100, 200]], 'stray transitions');
+eq(activeSpans([on(100), {newState: 0}, off(200)], 1000), [[100, 200]], 'skips bad entries');
+eq(activeSpans(null, 1000), [], 'no history');
+
+eq(secondsBetween([[100, 200], [300, 1000]], 150, 400), 150, 'clips spans to range');
+eq(secondsBetween([[100, 200]], 300, 400), 0, 'span outside range');
+
+const now = new Date(2026, 11, 11, 15, 30);
+const [todayStart, todayEnd] = dayBounds(now);
+eq(todayEnd - todayStart, 86400, 'day is 24h');
+eq(new Date(todayStart * 1000).getHours(), 0, 'day starts at local midnight');
+eq(dayBounds(now, 1)[1], todayStart, 'yesterday ends at today start');
+
+// Work across midnight counts on both days.
+const spans = activeSpans([on(todayStart - 3600), off(todayStart + 1800)], todayStart + 7200);
+eq(secondsBetween(spans, ...dayBounds(now, 1)), 3600, 'before midnight on yesterday');
+eq(secondsBetween(spans, todayStart, todayEnd), 1800, 'after midnight on today');
+
+eq(historyStart([{foo: 1}, on(42), off(50)]), 42, 'history start');
+eq(historyStart([]), null, 'history start empty');
+
+eq(level(3600, 8 * 3600), 'ok', 'level ok');
+eq(level(6 * 3600, 8 * 3600), 'warn', 'level warn');
+eq(level(8 * 3600, 8 * 3600), 'crit', 'level crit');
+eq(level(3600, 0), 'ok', 'level without limit');
+
+if (failures) {
+    print(`${failures} failed`);
+    imports.system.exit(1);
+}
+print('all passed');

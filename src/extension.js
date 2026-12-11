@@ -1,0 +1,297 @@
+// Wellbeing Screen Time: today's screen time from GNOME Wellbeing in the
+// top bar, as '8h40m' next to a ring that fills toward the daily limit.
+//
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+import Cairo from 'gi://cairo';
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Gio from 'gi://Gio';
+import St from 'gi://St';
+
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as Util from 'resource:///org/gnome/shell/misc/util.js';
+
+import {
+    HISTORY_FILE, activeSpans, secondsBetween, dayBounds, historyStart,
+    formatDuration, level,
+} from './lib/screenTime.js';
+
+Gio._promisify(Gio.File.prototype, 'load_contents_async');
+
+const REFRESH_SECONDS = 30;
+const PAST_DAYS = 7;
+const RING_SIZE = 16;
+const RING_STROKE = 3;
+const COLORS = {
+    track: [0.5, 0.5, 0.5, 0.3],
+    ok: [0x33 / 255, 0xd1 / 255, 0x7a / 255, 1],
+    warn: [1, 0x78 / 255, 0, 1],
+    crit: [0xe0 / 255, 0x1b / 255, 0x24 / 255, 1],
+};
+const VERTICAL = {orientation: Clutter.Orientation.VERTICAL};
+
+// Today's share of the daily limit as a ring, drawn with Cairo.
+const Ring = GObject.registerClass(
+class Ring extends St.DrawingArea {
+    _init() {
+        super._init({width: RING_SIZE, height: RING_SIZE, y_align: Clutter.ActorAlign.CENTER});
+        this._fraction = 0;
+        this._level = 'ok';
+    }
+
+    setValue(fraction, lvl) {
+        this._fraction = Math.max(0, Math.min(1, fraction));
+        this._level = lvl;
+        this.queue_repaint();
+    }
+
+    vfunc_repaint() {
+        const cr = this.get_context();
+        const [w, h] = this.get_surface_size();
+        const radius = Math.min(w, h) / 2 - RING_STROKE / 2;
+        cr.setLineWidth(RING_STROKE);
+        cr.setLineCap(Cairo.LineCap.ROUND);
+        cr.setSourceRGBA(...COLORS.track);
+        cr.arc(w / 2, h / 2, radius, 0, 2 * Math.PI);
+        cr.stroke();
+        if (this._fraction > 0) {
+            const start = -Math.PI / 2;
+            cr.setSourceRGBA(...COLORS[this._level]);
+            cr.arc(w / 2, h / 2, radius, start, start + this._fraction * 2 * Math.PI);
+            cr.stroke();
+        }
+        cr.$dispose();
+    }
+});
+
+// Gives the track's one child, the fill, a share of the track's width, so
+// the width stays in the stylesheet (and follows the display scale).
+const FillLayout = GObject.registerClass(
+class FillLayout extends Clutter.LayoutManager {
+    _init() {
+        super._init();
+        this._fraction = 0;
+    }
+
+    setFraction(fraction) {
+        this._fraction = Math.max(0, Math.min(1, fraction));
+        this.layout_changed();
+    }
+
+    vfunc_get_preferred_width() {
+        return [0, 0];
+    }
+
+    vfunc_get_preferred_height(container, forWidth) {
+        return container.get_first_child()?.get_preferred_height(forWidth) ?? [0, 0];
+    }
+
+    vfunc_allocate(container, box) {
+        const fill = container.get_first_child();
+        if (!fill)
+            return;
+        const fillBox = box.copy();
+        fillBox.set_size(Math.round(this._fraction * box.get_width()), box.get_height());
+        fill.allocate(fillBox);
+    }
+});
+
+// A track with a colored fill.
+class Bar {
+    constructor(styleClass) {
+        this.root = new St.Widget({
+            style_class: `wst-track ${styleClass}`,
+            layout_manager: new FillLayout(),
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._fill = new St.Widget({style_class: 'wst-fill wst-ok'});
+        this.root.add_child(this._fill);
+    }
+
+    setValue(fraction, lvl) {
+        this.root.layout_manager.setFraction(fraction);
+        this._fill.style_class = `wst-fill wst-${lvl}`;
+    }
+}
+
+const Indicator = GObject.registerClass(
+class Indicator extends PanelMenu.Button {
+    _init() {
+        super._init(0.0, 'Wellbeing Screen Time');
+
+        const box = new St.BoxLayout({style_class: 'wst-panel'});
+        this._ring = new Ring();
+        this._label = new St.Label({text: '…', style_class: 'wst-panel-time', y_align: Clutter.ActorAlign.CENTER});
+        box.add_child(this._ring);
+        box.add_child(this._label);
+        this.add_child(box);
+
+        this._buildPopup();
+    }
+
+    _buildPopup() {
+        const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+        const popup = new St.BoxLayout({...VERTICAL, style_class: 'wst-popup', x_expand: true});
+        item.add_child(popup);
+        this.menu.addMenuItem(item);
+
+        // Header: title and the daily limit.
+        const header = new St.BoxLayout({...VERTICAL, style_class: 'wst-header'});
+        header.add_child(new St.Label({text: 'Screen Time', style_class: 'wst-title'}));
+        this._subtitle = new St.Label({text: '', style_class: 'wst-subtitle'});
+        header.add_child(this._subtitle);
+        popup.add_child(header);
+
+        // Today: time, bar toward the limit, time left or over.
+        const today = new St.BoxLayout({...VERTICAL, style_class: 'wst-today'});
+        const row = new St.BoxLayout({style_class: 'wst-row'});
+        row.add_child(new St.Label({text: 'Today', style_class: 'wst-today-name', x_expand: true}));
+        this._todayTime = new St.Label({text: '—', style_class: 'wst-today-time'});
+        row.add_child(this._todayTime);
+        today.add_child(row);
+        this._todayBar = new Bar('wst-today-track');
+        today.add_child(this._todayBar.root);
+        this._todayCaption = new St.Label({text: '', style_class: 'wst-caption'});
+        today.add_child(this._todayCaption);
+        popup.add_child(today);
+
+        // Past days, newest first.
+        const days = new St.BoxLayout({...VERTICAL, style_class: 'wst-days'});
+        const daysHeader = new St.BoxLayout({style_class: 'wst-row'});
+        daysHeader.add_child(new St.Label({text: `Last ${PAST_DAYS} days`, style_class: 'wst-section', x_expand: true}));
+        this._average = new St.Label({text: '', style_class: 'wst-caption'});
+        daysHeader.add_child(this._average);
+        days.add_child(daysHeader);
+        this._dayRows = [];
+        for (let i = 1; i <= PAST_DAYS; i++) {
+            const dayRow = new St.BoxLayout({style_class: 'wst-day'});
+            const name = new St.Label({style_class: 'wst-day-name', y_align: Clutter.ActorAlign.CENTER});
+            const bar = new Bar('wst-day-track');
+            const time = new St.Label({style_class: 'wst-day-time', y_align: Clutter.ActorAlign.CENTER});
+            dayRow.add_child(name);
+            dayRow.add_child(bar.root);
+            dayRow.add_child(time);
+            days.add_child(dayRow);
+            this._dayRows.push({name, bar, time});
+        }
+        popup.add_child(days);
+
+        // Footer: last update and a way to the Wellbeing settings.
+        const footer = new St.BoxLayout({style_class: 'wst-footer'});
+        this._updated = new St.Label({text: '', style_class: 'wst-caption', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        footer.add_child(this._updated);
+        const settings = new St.Button({label: 'Wellbeing settings', style_class: 'wst-link', can_focus: true});
+        settings.connect('clicked', () => {
+            this.menu.close();
+            Util.spawn(['gnome-control-center', 'wellbeing']);
+        });
+        footer.add_child(settings);
+        popup.add_child(footer);
+    }
+
+    // history: the session-active-history entries, or null when unreadable.
+    update(history, limitSecs, limitEnabled, historyEnabled) {
+        const now = new Date();
+        const nowSecs = now.getTime() / 1000;
+        const spans = activeSpans(history ?? [], nowSecs);
+        const firstSecs = historyStart(history ?? []);
+
+        const todaySecs = secondsBetween(spans, ...dayBounds(now));
+        const todayLevel = level(todaySecs, limitSecs);
+        const known = history !== null && historyEnabled;
+
+        this._label.text = known ? formatDuration(todaySecs) : '—';
+        this._ring.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
+
+        this._subtitle.text = limitEnabled
+            ? `Daily limit ${formatDuration(limitSecs)}`
+            : `Daily goal ${formatDuration(limitSecs)} · limit off`;
+        this._todayTime.text = known ? formatDuration(todaySecs) : '—';
+        this._todayBar.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
+        if (!historyEnabled)
+            this._todayCaption.text = 'Screen time history is off in Settings › Wellbeing';
+        else if (history === null)
+            this._todayCaption.text = 'No Wellbeing history to read yet';
+        else if (todaySecs < limitSecs)
+            this._todayCaption.text = `${formatDuration(limitSecs - todaySecs)} left`;
+        else
+            this._todayCaption.text = `${formatDuration(todaySecs - limitSecs)} over`;
+
+        // Bars share one scale: the limit, or the longest day past it.
+        const past = this._dayRows.map((_, i) => {
+            const [start, end] = dayBounds(now, i + 1);
+            const hasData = known && firstSecs !== null && firstSecs < end;
+            return {start, secs: hasData ? secondsBetween(spans, start, end) : null};
+        });
+        const scale = Math.max(limitSecs, ...past.map(d => d.secs ?? 0), 1);
+        past.forEach(({start, secs}, i) => {
+            const row = this._dayRows[i];
+            row.name.text = new Date(start * 1000).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric'});
+            row.time.text = secs === null ? '—' : formatDuration(secs);
+            row.bar.setValue(secs === null ? 0 : secs / scale, level(secs ?? 0, limitSecs));
+        });
+        const withData = past.filter(d => d.secs !== null);
+        this._average.text = withData.length
+            ? `avg ${formatDuration(withData.reduce((sum, d) => sum + d.secs, 0) / withData.length)}`
+            : '';
+
+        this._updated.text = `Updated ${now.toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'})}`;
+    }
+});
+
+export default class WellbeingScreenTimeExtension extends Extension {
+    enable() {
+        this._file = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), ...HISTORY_FILE]));
+        this._limits = new Gio.Settings({schema_id: 'org.gnome.desktop.screen-time-limits'});
+        this._indicator = new Indicator();
+        Main.panel.addToStatusArea(this.uuid, this._indicator);
+
+        this._limitsId = this._limits.connect('changed', () => this._refresh());
+        this._indicator.menu.connect('open-state-changed', (_menu, open) => {
+            if (open)
+                this._refresh();
+        });
+        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, REFRESH_SECONDS, () => {
+            this._refresh();
+            return GLib.SOURCE_CONTINUE;
+        });
+        this._refresh();
+    }
+
+    disable() {
+        if (this._timerId)
+            GLib.source_remove(this._timerId);
+        this._timerId = null;
+        this._limits?.disconnect(this._limitsId);
+        this._limits = null;
+        this._indicator?.destroy();
+        this._indicator = null;
+        this._file = null;
+    }
+
+    async _refresh() {
+        const file = this._file;
+        let history = null;
+        try {
+            const [bytes] = await file.load_contents_async(null);
+            const parsed = JSON.parse(new TextDecoder().decode(bytes));
+            history = Array.isArray(parsed) ? parsed : null;
+        } catch (e) {
+            if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
+                console.warn(`Wellbeing Screen Time: cannot read ${file.get_path()}: ${e.message}`);
+        }
+        // Disabled while the file was loading.
+        if (!this._indicator || file !== this._file)
+            return;
+        this._indicator.update(
+            history,
+            this._limits.get_uint('daily-limit-seconds'),
+            this._limits.get_boolean('daily-limit-enabled'),
+            this._limits.get_boolean('history-enabled'));
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "uuid": "wellbeing-screen-time@tfaix",
+  "name": "Wellbeing Screen Time",
+  "description": "Today's screen time from GNOME Wellbeing in the top bar (e.g. 8h40m), with a ring toward your daily limit and the last 7 days in the dropdown. Reads GNOME's own session history; nothing leaves your machine.",
+  "shell-version": ["48", "49", "50", "51"],
+  "version": 1
+}
