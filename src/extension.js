@@ -101,7 +101,12 @@ class FillLayout extends Clutter.LayoutManager {
         if (!fill)
             return;
         const fillBox = box.copy();
-        fillBox.set_size(Math.round(this._fraction * box.get_width()), box.get_height());
+        // A fill narrower than it is tall cannot be rounded and shows as a
+        // square sliver over the track's round end: any value shows at least
+        // a round cap.
+        const [w, h] = [box.get_width(), box.get_height()];
+        const width = this._fraction > 0 ? Math.min(w, Math.max(h, Math.round(this._fraction * w))) : 0;
+        fillBox.set_size(width, h);
         fill.allocate(fillBox);
     }
 });
