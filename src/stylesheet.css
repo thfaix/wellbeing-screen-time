@@ -8,7 +8,10 @@
 
 /* ===== panel ===== */
 .wst-panel { spacing: 5px; padding: 0 4px; }
-.wst-panel-time { font-weight: bold; font-feature-settings: "tnum"; }
+/* Color and weight come from the preferences, set inline. */
+.wst-panel-time { font-feature-settings: "tnum"; }
+.wst-panel-bar { width: 34px; height: 10px; }
+.wst-panel-bar .wst-fill { height: 10px; }
 
 /* ===== popup ===== */
 .wst-popup { width: 300px; }
@@ -40,6 +43,7 @@
 .wst-day-time { width: 52px; text-align: right; font-size: 9pt; font-feature-settings: "tnum"; }
 
 .wst-footer {
+    spacing: 4px;
     border-top: 1px solid rgba(128, 128, 128, 0.5);
     margin-top: 10px;
     padding-top: 10px;

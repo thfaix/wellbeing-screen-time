@@ -121,17 +121,31 @@ class Bar {
 
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
-    _init() {
+    _init(extension) {
         super._init(0.0, 'Wellbeing Screen Time');
+        this._extension = extension;
 
         const box = new St.BoxLayout({style_class: 'wst-panel'});
         this._ring = new Ring();
+        this._panelBar = new Bar('wst-panel-bar');
         this._label = new St.Label({text: '…', style_class: 'wst-panel-time', y_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._ring);
+        box.add_child(this._panelBar.root);
         box.add_child(this._label);
         this.add_child(box);
 
         this._buildPopup();
+    }
+
+    // The options from the preferences window: text color and weight, and
+    // which gauge (circle, bar or none) sits before the time.
+    applySettings(settings) {
+        const color = settings.get_string('text-color');
+        const bold = settings.get_boolean('text-bold');
+        this._label.style = `${color ? `color: ${color}; ` : ''}font-weight: ${bold ? 'bold' : 'normal'};`;
+        const gauge = settings.get_string('gauge');
+        this._ring.visible = gauge === 'circle';
+        this._panelBar.root.visible = gauge === 'bar';
     }
 
     _buildPopup() {
@@ -191,6 +205,12 @@ class Indicator extends PanelMenu.Button {
             Util.spawn(['gnome-control-center', 'wellbeing']);
         });
         footer.add_child(settings);
+        const prefs = new St.Button({label: 'Preferences', style_class: 'wst-link', can_focus: true});
+        prefs.connect('clicked', () => {
+            this.menu.close();
+            this._extension.openPreferences();
+        });
+        footer.add_child(prefs);
         popup.add_child(footer);
     }
 
@@ -207,6 +227,7 @@ class Indicator extends PanelMenu.Button {
 
         this._label.text = known ? formatDuration(todaySecs) : '—';
         this._ring.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
+        this._panelBar.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
 
         this._subtitle.text = limitEnabled
             ? `Daily limit ${formatDuration(limitSecs)}`
@@ -248,9 +269,12 @@ export default class WellbeingScreenTimeExtension extends Extension {
     enable() {
         this._file = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), ...HISTORY_FILE]));
         this._limits = new Gio.Settings({schema_id: 'org.gnome.desktop.screen-time-limits'});
-        this._indicator = new Indicator();
+        this._settings = this.getSettings();
+        this._indicator = new Indicator(this);
+        this._indicator.applySettings(this._settings);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
 
+        this._settingsId = this._settings.connect('changed', () => this._indicator.applySettings(this._settings));
         this._limitsId = this._limits.connect('changed', () => this._refresh());
         this._indicator.menu.connect('open-state-changed', (_menu, open) => {
             if (open)
@@ -269,6 +293,8 @@ export default class WellbeingScreenTimeExtension extends Extension {
         this._timerId = null;
         this._limits?.disconnect(this._limitsId);
         this._limits = null;
+        this._settings?.disconnect(this._settingsId);
+        this._settings = null;
         this._indicator?.destroy();
         this._indicator = null;
         this._file = null;

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.wellbeing-screen-time"
+          path="/org/gnome/shell/extensions/wellbeing-screen-time/">
+    <key name="text-color" type="s">
+      <default>''</default>
+      <summary>Top bar text color</summary>
+      <description>A CSS color for the time in the top bar, such as rgb(255,255,255). Empty uses the theme's color.</description>
+    </key>
+    <key name="text-bold" type="b">
+      <default>true</default>
+      <summary>Bold top bar text</summary>
+    </key>
+    <key name="gauge" type="s">
+      <choices>
+        <choice value="circle"/>
+        <choice value="bar"/>
+        <choice value="none"/>
+      </choices>
+      <default>'circle'</default>
+      <summary>Top bar gauge: circle, bar or none</summary>
+    </key>
+  </schema>
+</schemalist>
