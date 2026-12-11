@@ -1,53 +1,122 @@
 # Wellbeing Screen Time
 
-A GNOME Shell top bar indicator that shows today's screen time, as `8h40m`,
-from GNOME's own Wellbeing data. A small ring next to it fills toward your
-daily limit and turns orange at 75% and red past it.
+A GNOME Shell top bar indicator that shows today's screen time, as `08h40m`,
+from GNOME's own Wellbeing data, with a gauge that fills toward your daily
+limit.
 
-The dropdown shows today against the limit (time left or over), the last 7
-days with their average, and a link to Settings › Wellbeing.
+## Features
 
-## Data source
+- **Top bar indicator** with an optional Wellbeing icon, a gauge (a circle, a
+  bar, or none), and today's time. The gauge turns orange at 75% of your daily
+  limit and red past it.
+- **Dropdown** with today against the limit (time left or over), the last 7
+  days as bars with their average, a link to Settings › Wellbeing, and a cog
+  for the preferences.
+- **Configurable** icon, gauge, time format (`08h40m` or `08:40`), text color
+  (white or grey), bold text and font size.
+- **Private.** It reads the history GNOME already keeps on your machine;
+  nothing leaves it.
 
-GNOME Shell 48+ records every change of the session's active state in
-`~/.local/share/gnome-shell/session-active-history.json` (the same file the
-Wellbeing page of Settings reads). Screen time is the sum of the active spans;
-the open one counts up to now. The daily limit comes from
-`org.gnome.desktop.screen-time-limits daily-limit-seconds`, and is used as a
-goal even when the limit itself is off. Nothing leaves your machine.
+## Requirements
 
-Screen time history must be on: Settings › Wellbeing › Screen Time.
+- GNOME Shell 48, 49, 50 or 51 (the versions with the Wellbeing settings).
+- Screen time history on: Settings › Wellbeing › Screen Time.
 
 ## Install
 
+### From the extensions website
+
+The extension is not on [extensions.gnome.org](https://extensions.gnome.org/)
+yet. Once it is approved there, install it from the site (the settings schema
+is compiled for you on install); until then, install it from source.
+
+### From source
+
+The extension source lives in `src/`. `install.sh` links that folder into the
+GNOME extensions folder, compiles the settings schema and enables the
+extension:
+
 ```sh
+git clone https://github.com/thfaix/wellbeing-screen-time.git
+cd wellbeing-screen-time
 ./install.sh
 ```
 
-It links `src/` into `~/.local/share/gnome-shell/extensions/` and enables
-the extension. On Wayland, log out and back in to load it.
+The compiled schema is a gitignored build artifact, so run `./install.sh`
+again after a pull that changes the settings; otherwise the extension fails to
+start with `GSettings key … not found in schema`.
 
-## Test
+On Wayland a newly installed extension only loads after you log out and back
+in. On X11 you can reload the shell with `Alt+F2`, then `r`, then Enter.
+
+### Uninstall
+
+```sh
+gnome-extensions disable wellbeing-screen-time@thfaix.github.io
+rm ~/.local/share/gnome-shell/extensions/wellbeing-screen-time@thfaix.github.io
+```
+
+## Configuration
+
+Open the preferences from the dropdown (the cog button) or with:
+
+```sh
+gnome-extensions prefs wellbeing-screen-time@thfaix.github.io
+```
+
+| Option | Choices | Default |
+|---|---|---|
+| Wellbeing icon | on / off | off |
+| Gauge | circle, bar, none | circle |
+| Time spent | on / off | on |
+| Time format | `08h40m`, `08:40` | `08h40m` |
+| Text color | white, grey | white |
+| Bold text | on / off | on |
+| Font size | 6–24 pt | 11 pt |
+
+The daily limit is the one set in Settings › Wellbeing. When the limit itself
+is off, the extension still uses its value as a goal for the gauge.
+
+## Data source
+
+GNOME Shell records every change of the session's active state in
+`~/.local/share/gnome-shell/session-active-history.json`, the file the
+Wellbeing page of Settings reads. Screen time is the sum of the active spans;
+the open one counts up to now. The extension reads the file every 30 seconds
+and each time the dropdown opens. The daily limit comes from
+`org.gnome.desktop.screen-time-limits daily-limit-seconds`.
+
+### Known limit
+
+After a crash or power loss, GNOME closes the open active span only at the
+next boot, so the powered-off time counts as screen time
+([gnome-shell#8289](https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/8289)).
+This extension does not correct for that;
+[Wellbeing Widget](https://github.com/mH-13/wellbeing-widget) does, using
+`journalctl` boot ends.
+
+## Development
 
 ```sh
 gjs -m tests/test-screenTime.js
 ```
 
+The tests cover the screen time calculation and the time formats; they need no
+GNOME Shell session.
+
 ## Credits
 
 - Panel and popup design after
-  [Claude Code Usage Monitor](https://github.com/dvdstelt/ClaudeCodeUsage).
+  [Claude Code Usage Monitor](https://github.com/dvdstelt/ClaudeCodeUsage);
+  the `Ring` and `FillLayout` classes are adapted from it (credited in
+  `src/extension.js`).
 - Reading the Wellbeing session history after
   [Wellbeing Widget](https://github.com/mH-13/wellbeing-widget).
 
-## Limits
-
-After a crash or power loss, GNOME closes the open active span only at the
-next boot, so the powered-off time counts as screen time
-([gnome-shell#8289](https://gitlab.gnome.org/GNOME/gnome-shell/-/issues/8289)).
-This extension does not correct for that; Wellbeing Widget does, using
-`journalctl` boot ends.
-
 ## License
 
-GPL-2.0-or-later
+Released under the GNU General Public License, version 2 or later (GPL-2.0-or-later). See `LICENSE` for the full text.
+
+## Disclaimer
+
+This is an unofficial, community project. It is not affiliated with or endorsed by the GNOME Project or the GNOME Foundation. It reads GNOME Shell's internal session history file, whose location and format may change at any time.

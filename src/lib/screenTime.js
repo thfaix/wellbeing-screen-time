@@ -7,6 +7,8 @@
 // {oldState, newState, wallTimeSecs}, with 1 = active and 0 = idle/locked.
 // The Wellbeing page of Settings reads the same file. Screen time is the
 // sum of the active spans; the last one is still open while you work.
+// Reading this file follows Wellbeing Widget by mH-13
+// (https://github.com/mH-13/wellbeing-widget, GPL-2.0-or-later).
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 

@@ -21,8 +21,6 @@ import {
     formatDuration, formatTime, level,
 } from './lib/screenTime.js';
 
-Gio._promisify(Gio.File.prototype, 'load_contents_async');
-
 const REFRESH_SECONDS = 30;
 const PAST_DAYS = 7;
 const RING_SIZE = 16;
@@ -38,6 +36,8 @@ const VERTICAL = {orientation: Clutter.Orientation.VERTICAL};
 const TEXT_COLORS = {white: '#ffffff', grey: '#9a9996'};
 
 // Today's share of the daily limit as a ring, drawn with Cairo.
+// Adapted from the Ring of Claude Code Usage Monitor by dvdstelt
+// (https://github.com/dvdstelt/ClaudeCodeUsage, GPL-2.0).
 const Ring = GObject.registerClass(
 class Ring extends St.DrawingArea {
     _init() {
@@ -73,6 +73,8 @@ class Ring extends St.DrawingArea {
 
 // Gives the track's one child, the fill, a share of the track's width, so
 // the width stays in the stylesheet (and follows the display scale).
+// Adapted from the FillLayout of Claude Code Usage Monitor by dvdstelt
+// (https://github.com/dvdstelt/ClaudeCodeUsage, GPL-2.0).
 const FillLayout = GObject.registerClass(
 class FillLayout extends Clutter.LayoutManager {
     _init() {
@@ -282,6 +284,7 @@ class Indicator extends PanelMenu.Button {
 
 export default class WellbeingScreenTimeExtension extends Extension {
     enable() {
+        Gio._promisify(Gio.File.prototype, 'load_contents_async');
         this._file = Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_data_dir(), ...HISTORY_FILE]));
         this._limits = new Gio.Settings({schema_id: 'org.gnome.desktop.screen-time-limits'});
         this._settings = this.getSettings();
@@ -316,6 +319,7 @@ export default class WellbeingScreenTimeExtension extends Extension {
         this._indicator?.destroy();
         this._indicator = null;
         this._file = null;
+        this._warned = false;
     }
 
     async _refresh() {
@@ -325,9 +329,12 @@ export default class WellbeingScreenTimeExtension extends Extension {
             const [bytes] = await file.load_contents_async(null);
             const parsed = JSON.parse(new TextDecoder().decode(bytes));
             history = Array.isArray(parsed) ? parsed : null;
+            this._warned = false;
         } catch (e) {
-            if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
+            // Warn once per failure streak, not on every refresh.
+            if (!this._warned && !e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND))
                 console.warn(`Wellbeing Screen Time: cannot read ${file.get_path()}: ${e.message}`);
+            this._warned = true;
         }
         // Disabled while the file was loading.
         if (!this._indicator || file !== this._file)

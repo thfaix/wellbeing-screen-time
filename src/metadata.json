@@ -1,13 +1,14 @@
 {
-  "uuid": "wellbeing-screen-time@tfaix",
+  "uuid": "wellbeing-screen-time@thfaix.github.io",
   "name": "Wellbeing Screen Time",
-  "description": "Today's screen time from GNOME Wellbeing in the top bar (e.g. 8h40m), with a ring toward your daily limit and the last 7 days in the dropdown. Reads GNOME's own session history; nothing leaves your machine.",
+  "description": "Today's screen time from GNOME Wellbeing in the top bar (e.g. 08h40m), with a gauge toward your daily limit and the last 7 days in the dropdown. Reads GNOME's own session history; nothing leaves your machine.",
   "shell-version": [
     "48",
     "49",
     "50",
     "51"
   ],
-  "version": 1,
-  "settings-schema": "org.gnome.shell.extensions.wellbeing-screen-time"
+  "url": "https://github.com/thfaix/wellbeing-screen-time",
+  "settings-schema": "org.gnome.shell.extensions.wellbeing-screen-time",
+  "version-name": "1.0.0"
 }
