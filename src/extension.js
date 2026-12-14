@@ -151,8 +151,8 @@ class Indicator extends PanelMenu.Button {
     }
 
     // The options from the preferences window: the Wellbeing icon, which
-    // gauge (circle, bar or none), and the time with its format, color,
-    // weight and size.
+    // gauge (circle, bar or none), the time with its format, color, weight
+    // and size, and whether the dropdown lists the past days.
     applySettings(settings) {
         this._format = settings.get_string('time-format');
         this._mode = settings.get_string('gauge-mode');
@@ -165,6 +165,7 @@ class Indicator extends PanelMenu.Button {
         const gauge = settings.get_string('gauge');
         this._ring.visible = gauge === 'circle';
         this._panelBar.root.visible = gauge === 'bar';
+        this._days.visible = settings.get_boolean('show-past-days');
     }
 
     _buildPopup() {
@@ -194,7 +195,7 @@ class Indicator extends PanelMenu.Button {
         popup.add_child(today);
 
         // Past days, newest first.
-        const days = new St.BoxLayout({...VERTICAL, style_class: 'wst-days'});
+        const days = this._days = new St.BoxLayout({...VERTICAL, style_class: 'wst-days'});
         const daysHeader = new St.BoxLayout({style_class: 'wst-row'});
         daysHeader.add_child(new St.Label({text: `Last ${PAST_DAYS} days`, style_class: 'wst-section', x_expand: true}));
         this._average = new St.Label({text: '', style_class: 'wst-caption'});

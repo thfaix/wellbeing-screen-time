@@ -1,4 +1,5 @@
-// Preferences: how the time looks in the top bar.
+// Preferences: how the time looks in the top bar, and what the dropdown
+// shows.
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -61,5 +62,9 @@ export default class WellbeingScreenTimePrefs extends ExtensionPreferences {
             settings.bind('show-time', row, 'sensitive', Gio.SettingsBindFlags.GET);
             group.add(row);
         }
+
+        const menuGroup = new Adw.PreferencesGroup({title: 'Dropdown menu'});
+        page.add(menuGroup);
+        menuGroup.add(switchRow(settings, 'show-past-days', 'Last 7 days'));
     }
 }

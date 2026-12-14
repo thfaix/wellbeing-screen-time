@@ -13,10 +13,11 @@ limit.
   of your daily time and red past it; in goal mode it goes from red to orange
   and yellow, then turns green once the goal is reached.
 - **Dropdown** with today against the daily time (left or over, or to go in
-  goal mode), the last 7 days as bars with their average, a link to
-  Settings › Wellbeing, and a cog for the preferences.
+  goal mode), the last 7 days as bars with their average (can be hidden), a
+  link to Settings › Wellbeing, and a cog for the preferences.
 - **Configurable** icon, gauge, gauge mode (limit or goal), time format
-  (`08h40m` or `08:40`), text color (white or grey), bold text and font size.
+  (`08h40m` or `08:40`), text color (white or grey), bold text, font size, and
+  the last 7 days in the dropdown.
 - **Private.** It reads the history GNOME already keeps on your machine;
   nothing leaves it.
 
@@ -77,6 +78,7 @@ gnome-extensions prefs wellbeing-screen-time@thfaix.github.io
 | Text color | white, grey | white |
 | Bold text | on / off | on |
 | Font size | 6–24 pt | 11 pt |
+| Last 7 days (dropdown) | on / off | on |
 
 The daily time is the limit set in Settings › Wellbeing. When the limit itself
 is off, the extension still uses its value as a target for the gauge.

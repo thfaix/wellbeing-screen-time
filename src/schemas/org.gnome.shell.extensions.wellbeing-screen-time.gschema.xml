@@ -52,5 +52,9 @@
       <default>'limit'</default>
       <summary>Gauge mode: the daily time is a limit (green to red) or a goal (red to green)</summary>
     </key>
+    <key name="show-past-days" type="b">
+      <default>true</default>
+      <summary>Show the last 7 days in the dropdown menu</summary>
+    </key>
   </schema>
 </schemalist>
