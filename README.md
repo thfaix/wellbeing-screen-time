@@ -30,9 +30,10 @@ limit.
 
 ### From the extensions website
 
-The extension is not on [extensions.gnome.org](https://extensions.gnome.org/)
-yet. Once it is approved there, install it from the site (the settings schema
-is compiled for you on install); until then, install it from source.
+Install it from its page on extensions.gnome.org:
+[Wellbeing Screen Time Monitor](https://extensions.gnome.org/extension/12262/wellbeing-screen-time-monitor/).
+Turn it on there, or in the Extensions app; the settings schema is compiled for
+you on install.
 
 ### From source
 
