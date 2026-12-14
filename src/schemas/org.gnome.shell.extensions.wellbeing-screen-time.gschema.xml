@@ -44,5 +44,13 @@
       <default>'hm'</default>
       <summary>Top bar time format: 08h40m or 08:40</summary>
     </key>
+    <key name="gauge-mode" type="s">
+      <choices>
+        <choice value="limit"/>
+        <choice value="goal"/>
+      </choices>
+      <default>'limit'</default>
+      <summary>Gauge mode: the daily time is a limit (green to red) or a goal (red to green)</summary>
+    </key>
   </schema>
 </schemalist>

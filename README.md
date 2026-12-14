@@ -9,13 +9,14 @@ limit.
 ## Features
 
 - **Top bar indicator** with an optional Wellbeing icon, a gauge (a circle, a
-  bar, or none), and today's time. The gauge turns orange at 75% of your daily
-  limit and red past it.
-- **Dropdown** with today against the limit (time left or over), the last 7
-  days as bars with their average, a link to Settings › Wellbeing, and a cog
-  for the preferences.
-- **Configurable** icon, gauge, time format (`08h40m` or `08:40`), text color
-  (white or grey), bold text and font size.
+  bar, or none), and today's time. In limit mode the gauge turns orange at 75%
+  of your daily time and red past it; in goal mode it goes from red to orange
+  and yellow, then turns green once the goal is reached.
+- **Dropdown** with today against the daily time (left or over, or to go in
+  goal mode), the last 7 days as bars with their average, a link to
+  Settings › Wellbeing, and a cog for the preferences.
+- **Configurable** icon, gauge, gauge mode (limit or goal), time format
+  (`08h40m` or `08:40`), text color (white or grey), bold text and font size.
 - **Private.** It reads the history GNOME already keeps on your machine;
   nothing leaves it.
 
@@ -70,14 +71,20 @@ gnome-extensions prefs wellbeing-screen-time@thfaix.github.io
 |---|---|---|
 | Wellbeing icon | on / off | off |
 | Gauge | circle, bar, none | circle |
+| Gauge mode | limit, goal | limit |
 | Time spent | on / off | on |
 | Time format | `08h40m`, `08:40` | `08h40m` |
 | Text color | white, grey | white |
 | Bold text | on / off | on |
 | Font size | 6–24 pt | 11 pt |
 
-The daily limit is the one set in Settings › Wellbeing. When the limit itself
-is off, the extension still uses its value as a goal for the gauge.
+The daily time is the limit set in Settings › Wellbeing. When the limit itself
+is off, the extension still uses its value as a target for the gauge.
+
+| Gauge mode | Colors as today's time grows |
+|---|---|
+| Limit | green, orange from 75%, red from 100% |
+| Goal | red, orange from ⅓, yellow from ⅔, green from 100% |
 
 ## Data source
 

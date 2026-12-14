@@ -28,9 +28,10 @@ const RING_SIZE = 16;
 const RING_STROKE = 3;
 const COLORS = {
     track: [0.5, 0.5, 0.5, 0.3],
-    ok: [0x33 / 255, 0xd1 / 255, 0x7a / 255, 1],
-    warn: [1, 0x78 / 255, 0, 1],
-    crit: [0xe0 / 255, 0x1b / 255, 0x24 / 255, 1],
+    green: [0x33 / 255, 0xd1 / 255, 0x7a / 255, 1],
+    yellow: [0xf6 / 255, 0xd3 / 255, 0x2d / 255, 1],
+    orange: [1, 0x78 / 255, 0, 1],
+    red: [0xe0 / 255, 0x1b / 255, 0x24 / 255, 1],
 };
 const VERTICAL = {orientation: Clutter.Orientation.VERTICAL};
 // The text-color setting's choices.
@@ -44,7 +45,7 @@ class Ring extends St.DrawingArea {
     _init() {
         super._init({width: RING_SIZE, height: RING_SIZE, y_align: Clutter.ActorAlign.CENTER});
         this._fraction = 0;
-        this._level = 'ok';
+        this._level = 'green';
     }
 
     setValue(fraction, lvl) {
@@ -119,7 +120,7 @@ class Bar {
             layout_manager: new FillLayout(),
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._fill = new St.Widget({style_class: 'wst-fill wst-ok'});
+        this._fill = new St.Widget({style_class: 'wst-fill wst-green'});
         this.root.add_child(this._fill);
     }
 
@@ -154,6 +155,7 @@ class Indicator extends PanelMenu.Button {
     // weight and size.
     applySettings(settings) {
         this._format = settings.get_string('time-format');
+        this._mode = settings.get_string('gauge-mode');
         this._icon.visible = settings.get_boolean('show-icon');
         this._label.visible = settings.get_boolean('show-time');
         const color = TEXT_COLORS[settings.get_string('text-color')] ?? TEXT_COLORS.white;
@@ -245,22 +247,25 @@ class Indicator extends PanelMenu.Button {
         const firstSecs = historyStart(history ?? []);
 
         const todaySecs = secondsBetween(spans, ...dayBounds(now));
-        const todayLevel = level(todaySecs, limitSecs);
+        const todayLevel = level(todaySecs, limitSecs, this._mode);
+        const goal = this._mode === 'goal';
         const known = history !== null && historyEnabled;
 
         this._label.text = known ? formatTime(todaySecs, this._format) : '—';
         this._ring.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
         this._panelBar.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
 
-        this._subtitle.text = limitEnabled
-            ? `Daily limit ${formatDuration(limitSecs)}`
-            : `Daily goal ${formatDuration(limitSecs)} · limit off`;
+        this._subtitle.text = goal || !limitEnabled
+            ? `Daily goal ${formatDuration(limitSecs)}${goal ? '' : ' · limit off'}`
+            : `Daily limit ${formatDuration(limitSecs)}`;
         this._todayTime.text = known ? formatDuration(todaySecs) : '—';
         this._todayBar.setValue(known && limitSecs > 0 ? todaySecs / limitSecs : 0, todayLevel);
         if (!historyEnabled)
             this._todayCaption.text = 'Screen time history is off in Settings › Wellbeing';
         else if (history === null)
             this._todayCaption.text = 'No Wellbeing history to read yet';
+        else if (goal)
+            this._todayCaption.text = todaySecs < limitSecs ? `${formatDuration(limitSecs - todaySecs)} to go` : 'Goal reached';
         else if (todaySecs < limitSecs)
             this._todayCaption.text = `${formatDuration(limitSecs - todaySecs)} left`;
         else
@@ -277,7 +282,7 @@ class Indicator extends PanelMenu.Button {
             const row = this._dayRows[i];
             row.name.text = new Date(start * 1000).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric'});
             row.time.text = secs === null ? '—' : formatDuration(secs);
-            row.bar.setValue(secs === null ? 0 : secs / scale, level(secs ?? 0, limitSecs));
+            row.bar.setValue(secs === null ? 0 : secs / scale, level(secs ?? 0, limitSecs, this._mode));
         });
         const withData = past.filter(d => d.secs !== null);
         this._average.text = withData.length

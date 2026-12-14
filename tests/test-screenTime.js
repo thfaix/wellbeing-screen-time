@@ -52,10 +52,20 @@ eq(secondsBetween(spans, todayStart, todayEnd), 1800, 'after midnight on today')
 eq(historyStart([{foo: 1}, on(42), off(50)]), 42, 'history start');
 eq(historyStart([]), null, 'history start empty');
 
-eq(level(3600, 8 * 3600), 'ok', 'level ok');
-eq(level(6 * 3600, 8 * 3600), 'warn', 'level warn');
-eq(level(8 * 3600, 8 * 3600), 'crit', 'level crit');
-eq(level(3600, 0), 'ok', 'level without limit');
+const goal = 9 * 3600;
+eq(level(3600, 8 * 3600), 'green', 'limit: green under 75%');
+eq(level(6 * 3600, 8 * 3600), 'orange', 'limit: orange from 75%');
+eq(level(8 * 3600, 8 * 3600), 'red', 'limit: red at the limit');
+eq(level(3600, 8 * 3600, 'limit'), 'green', 'limit: explicit mode');
+eq(level(3600, 0), 'green', 'no target');
+eq(level(0, goal, 'goal'), 'red', 'goal: red at 0');
+eq(level(2 * 3600, goal, 'goal'), 'red', 'goal: red under a third');
+eq(level(3 * 3600, goal, 'goal'), 'orange', 'goal: orange from a third');
+eq(level(6 * 3600, goal, 'goal'), 'yellow', 'goal: yellow from two thirds');
+eq(level(goal - 60, goal, 'goal'), 'yellow', 'goal: yellow just before');
+eq(level(goal, goal, 'goal'), 'green', 'goal: green when reached');
+eq(level(2 * goal, goal, 'goal'), 'green', 'goal: green past it');
+eq(level(3600, 0, 'goal'), 'green', 'goal: no target');
 
 if (failures) {
     print(`${failures} failed`);

@@ -11,6 +11,7 @@ import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/ex
 const COLORS = [['white', 'White'], ['grey', 'Grey']];
 const FORMATS = [['hm', '08h40m'], ['colon-hm', '08:40']];
 const GAUGES = [['circle', 'Circle'], ['bar', 'Bar'], ['none', 'None']];
+const GAUGE_MODES = [['limit', 'Limit'], ['goal', 'Goal']];
 
 // A drop-down row for a string key with a fixed list of [value, label].
 function choiceRow(settings, key, title, choices, subtitle = null) {
@@ -44,6 +45,8 @@ export default class WellbeingScreenTimePrefs extends ExtensionPreferences {
         // In the order they appear in the top bar: icon, gauge, time.
         group.add(switchRow(settings, 'show-icon', 'Wellbeing icon'));
         group.add(choiceRow(settings, 'gauge', 'Gauge', GAUGES, 'Fills toward the Wellbeing daily limit'));
+        group.add(choiceRow(settings, 'gauge-mode', 'Gauge mode', GAUGE_MODES,
+            'Limit: green, then orange and red near it. Goal: red, orange, yellow, then green once reached'));
         group.add(switchRow(settings, 'show-time', 'Time spent'));
 
         // The text options only matter while the time is shown.

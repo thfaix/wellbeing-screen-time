@@ -1,7 +1,9 @@
-/* Usage colors, as in Claude Code Usage Monitor: green, orange, red. */
-.wst-fill.wst-ok   { background-color: #33d17a; }
-.wst-fill.wst-warn { background-color: #ff7800; }
-.wst-fill.wst-crit { background-color: #e01b24; }
+/* Gauge colors, from level(): green, orange and red as in Claude Code Usage
+   Monitor, plus yellow for the goal mode. */
+.wst-fill.wst-green  { background-color: #33d17a; }
+.wst-fill.wst-yellow { background-color: #f6d32d; }
+.wst-fill.wst-orange { background-color: #ff7800; }
+.wst-fill.wst-red    { background-color: #e01b24; }
 .wst-track, .wst-fill { border-radius: 99px; }
 .wst-track { background-color: rgba(128, 128, 128, 0.3); }
 .wst-subtitle, .wst-caption, .wst-day-name { color: rgba(128, 128, 128, 1.0); }

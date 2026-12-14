@@ -73,10 +73,15 @@ export function formatTime(secs, format) {
     return format === 'colon-hm' ? `${h}:${m}` : `${h}h${m}m`;
 }
 
-// 'ok' under 75% of the limit, 'warn' up to it, 'crit' past it.
-export function level(secs, limitSecs) {
-    if (!(limitSecs > 0))
-        return 'ok';
-    const ratio = secs / limitSecs;
-    return ratio >= 1 ? 'crit' : ratio >= 0.75 ? 'warn' : 'ok';
+// The gauge color for secs against the daily target (the gauge-mode setting).
+// limit: green under 75%, orange up to the limit, red past it.
+// goal: red under a third, orange under two thirds, yellow until the goal
+// is reached, then green.
+export function level(secs, targetSecs, mode = 'limit') {
+    if (!(targetSecs > 0))
+        return 'green';
+    const ratio = secs / targetSecs;
+    if (mode === 'goal')
+        return ratio >= 1 ? 'green' : ratio >= 2 / 3 ? 'yellow' : ratio >= 1 / 3 ? 'orange' : 'red';
+    return ratio >= 1 ? 'red' : ratio >= 0.75 ? 'orange' : 'green';
 }
