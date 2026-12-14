@@ -4,20 +4,23 @@
 
 A GNOME Shell top bar indicator that shows today's screen time, as `08h40m`,
 from GNOME's own Wellbeing data, with a gauge that fills toward your daily
-limit.
+time: a limit to stay under, or a goal to reach.
 
 ## Features
 
 - **Top bar indicator** with an optional Wellbeing icon, a gauge (a circle, a
-  bar, or none), and today's time. In limit mode the gauge turns orange at 75%
-  of your daily time and red past it; in goal mode it goes from red to orange
-  and yellow, then turns green once the goal is reached.
+  bar, or none), and today's time.
+- **Limit or goal.** In limit mode the gauge turns orange at 75% of your daily
+  time and red past it. In goal mode it goes from red to orange and yellow,
+  then turns green once the goal is reached, and the dropdown shows the time
+  still to go.
 - **Dropdown** with today against the daily time (left or over, or to go in
-  goal mode), the last 7 days as bars with their average (can be hidden), a
-  link to Settings › Wellbeing, and a cog for the preferences.
-- **Configurable** icon, gauge, gauge mode (limit or goal), time format
-  (`08h40m` or `08:40`), text color (white or grey), bold text, font size, and
-  the last 7 days in the dropdown.
+  goal mode), the last 7 days as bars with their average, a link to
+  Settings › Wellbeing, and a cog for the preferences.
+- **Last 7 days on or off.** Hide the past days to keep the dropdown to today
+  only.
+- **Configurable** icon, gauge, gauge mode, time format (`08h40m` or `08:40`),
+  text color (white or grey), bold text and font size.
 - **Private.** It reads the history GNOME already keeps on your machine;
   nothing leaves it.
 
@@ -69,6 +72,8 @@ Open the preferences from the dropdown (the cog button) or with:
 gnome-extensions prefs wellbeing-screen-time@thfaix.github.io
 ```
 
+**Top bar**
+
 | Option | Choices | Default |
 |---|---|---|
 | Wellbeing icon | on / off | off |
@@ -79,7 +84,12 @@ gnome-extensions prefs wellbeing-screen-time@thfaix.github.io
 | Text color | white, grey | white |
 | Bold text | on / off | on |
 | Font size | 6–24 pt | 11 pt |
-| Last 7 days (dropdown) | on / off | on |
+
+**Dropdown menu**
+
+| Option | Choices | Default |
+|---|---|---|
+| Last 7 days | on / off | on |
 
 The daily time is the limit set in Settings › Wellbeing. When the limit itself
 is off, the extension still uses its value as a target for the gauge.
@@ -113,8 +123,8 @@ This extension does not correct for that;
 gjs -m tests/test-screenTime.js
 ```
 
-The tests cover the screen time calculation and the time formats; they need no
-GNOME Shell session.
+The tests cover the screen time calculation, the time formats and the gauge
+colors in both modes; they need no GNOME Shell session.
 
 ## Credits
 
