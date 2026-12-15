@@ -128,6 +128,13 @@ class Bar {
         this.root.layout_manager.setFraction(fraction);
         this._fill.style_class = `wst-fill wst-${lvl}`;
     }
+
+    destroy() {
+        this._fill.destroy();
+        this._fill = null;
+        this.root.destroy();
+        this.root = null;
+    }
 }
 
 const Indicator = GObject.registerClass(
@@ -148,6 +155,15 @@ class Indicator extends PanelMenu.Button {
         this.add_child(box);
 
         this._buildPopup();
+    }
+
+    destroy() {
+        for (const bar of [this._panelBar, this._todayBar, ...this._dayRows.map(row => row.bar)])
+            bar.destroy();
+        this._panelBar = null;
+        this._todayBar = null;
+        this._dayRows = [];
+        super.destroy();
     }
 
     // The options from the preferences window: the Wellbeing icon, which
@@ -309,7 +325,7 @@ export default class WellbeingScreenTimeExtension extends Extension {
             this._refresh();
         });
         this._limitsId = this._limits.connect('changed', () => this._refresh());
-        this._indicator.menu.connect('open-state-changed', (_menu, open) => {
+        this._menuId = this._indicator.menu.connect('open-state-changed', (_menu, open) => {
             if (open)
                 this._refresh();
         });
@@ -328,6 +344,8 @@ export default class WellbeingScreenTimeExtension extends Extension {
         this._limits = null;
         this._settings?.disconnect(this._settingsId);
         this._settings = null;
+        this._indicator?.menu.disconnect(this._menuId);
+        this._menuId = null;
         this._indicator?.destroy();
         this._indicator = null;
         this._file = null;
