@@ -4,6 +4,9 @@
 .wst-fill.wst-yellow { background-color: #f6d32d; }
 .wst-fill.wst-orange { background-color: #ff7800; }
 .wst-fill.wst-red    { background-color: #e01b24; }
+.wst-fill.wst-teal   { background-color: #2190a4; }
+.wst-fill.wst-blue   { background-color: #3584e4; }
+.wst-fill.wst-purple { background-color: #9141ac; }
 .wst-track, .wst-fill { border-radius: 99px; }
 .wst-track { background-color: rgba(128, 128, 128, 0.3); }
 .wst-subtitle, .wst-caption, .wst-day-name { color: rgba(128, 128, 128, 1.0); }

@@ -47,7 +47,7 @@ export default class WellbeingScreenTimePrefs extends ExtensionPreferences {
         group.add(switchRow(settings, 'show-icon', 'Wellbeing icon'));
         group.add(choiceRow(settings, 'gauge', 'Gauge', GAUGES, 'Fills toward the Wellbeing daily limit'));
         group.add(choiceRow(settings, 'gauge-mode', 'Gauge mode', GAUGE_MODES,
-            'Limit: green, then orange and red near it. Goal: red, orange, yellow, then green once reached'));
+            'Limit: green, then orange and red near it. Goal: red, orange, yellow, green once reached, then teal, blue and purple past it'));
         group.add(switchRow(settings, 'show-time', 'Time spent'));
 
         // The text options only matter while the time is shown.

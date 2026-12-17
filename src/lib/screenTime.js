@@ -76,12 +76,15 @@ export function formatTime(secs, format) {
 // The gauge color for secs against the daily target (the gauge-mode setting).
 // limit: green under 75%, orange up to the limit, red past it.
 // goal: red under a third, orange under two thirds, yellow until the goal
-// is reached, then green.
+// is reached, then green, teal from 125%, blue from 150% and purple from 200%.
 export function level(secs, targetSecs, mode = 'limit') {
     if (!(targetSecs > 0))
         return 'green';
     const ratio = secs / targetSecs;
-    if (mode === 'goal')
-        return ratio >= 1 ? 'green' : ratio >= 2 / 3 ? 'yellow' : ratio >= 1 / 3 ? 'orange' : 'red';
+    if (mode === 'goal') {
+        if (ratio >= 1)
+            return ratio >= 2 ? 'purple' : ratio >= 1.5 ? 'blue' : ratio >= 1.25 ? 'teal' : 'green';
+        return ratio >= 2 / 3 ? 'yellow' : ratio >= 1 / 3 ? 'orange' : 'red';
+    }
     return ratio >= 1 ? 'red' : ratio >= 0.75 ? 'orange' : 'green';
 }

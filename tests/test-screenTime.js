@@ -64,7 +64,12 @@ eq(level(3 * 3600, goal, 'goal'), 'orange', 'goal: orange from a third');
 eq(level(6 * 3600, goal, 'goal'), 'yellow', 'goal: yellow from two thirds');
 eq(level(goal - 60, goal, 'goal'), 'yellow', 'goal: yellow just before');
 eq(level(goal, goal, 'goal'), 'green', 'goal: green when reached');
-eq(level(2 * goal, goal, 'goal'), 'green', 'goal: green past it');
+eq(level(1.2 * goal, goal, 'goal'), 'green', 'goal: green until 125%');
+eq(level(1.25 * goal, goal, 'goal'), 'teal', 'goal: teal from 125%');
+eq(level(1.5 * goal, goal, 'goal'), 'blue', 'goal: blue from 150%');
+eq(level(2 * goal - 60, goal, 'goal'), 'blue', 'goal: blue just before 200%');
+eq(level(2 * goal, goal, 'goal'), 'purple', 'goal: purple from 200%');
+eq(level(3 * goal, goal, 'goal'), 'purple', 'goal: purple past 200%');
 eq(level(3600, 0, 'goal'), 'green', 'goal: no target');
 
 if (failures) {

@@ -32,6 +32,9 @@ const COLORS = {
     yellow: [0xf6 / 255, 0xd3 / 255, 0x2d / 255, 1],
     orange: [1, 0x78 / 255, 0, 1],
     red: [0xe0 / 255, 0x1b / 255, 0x24 / 255, 1],
+    teal: [0x21 / 255, 0x90 / 255, 0xa4 / 255, 1],
+    blue: [0x35 / 255, 0x84 / 255, 0xe4 / 255, 1],
+    purple: [0x91 / 255, 0x41 / 255, 0xac / 255, 1],
 };
 const VERTICAL = {orientation: Clutter.Orientation.VERTICAL};
 // The text-color setting's choices.

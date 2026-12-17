@@ -12,8 +12,8 @@ time: a limit to stay under, or a goal to reach.
   bar, or none), and today's time.
 - **Limit or goal.** In limit mode the gauge turns orange at 75% of your daily
   time and red past it. In goal mode it goes from red to orange and yellow,
-  then turns green once the goal is reached, and the dropdown shows the time
-  still to go.
+  turns green once the goal is reached, then teal, blue and purple as you go
+  further past it, and the dropdown shows the time still to go.
 - **Dropdown** with today against the daily time (left or over, or to go in
   goal mode), the last 7 days as bars with their average, a link to
   Settings › Wellbeing, and a cog for the preferences.
@@ -97,7 +97,7 @@ is off, the extension still uses its value as a target for the gauge.
 | Gauge mode | Colors as today's time grows |
 |---|---|
 | Limit | green, orange from 75%, red from 100% |
-| Goal | red, orange from ⅓, yellow from ⅔, green from 100% |
+| Goal | red, orange from ⅓, yellow from ⅔, green from 100%, teal from 125%, blue from 150%, purple from 200% |
 
 ## Data source
 
