@@ -66,5 +66,9 @@ export default class WellbeingScreenTimePrefs extends ExtensionPreferences {
         const menuGroup = new Adw.PreferencesGroup({title: 'Dropdown menu'});
         page.add(menuGroup);
         menuGroup.add(switchRow(settings, 'show-past-days', 'Last 7 days'));
+        const businessRow = switchRow(settings, 'business-days', 'Business days only');
+        businessRow.subtitle = 'Leave Saturday and Sunday out of the last 7 days and their average';
+        settings.bind('show-past-days', businessRow, 'sensitive', Gio.SettingsBindFlags.GET);
+        menuGroup.add(businessRow);
     }
 }

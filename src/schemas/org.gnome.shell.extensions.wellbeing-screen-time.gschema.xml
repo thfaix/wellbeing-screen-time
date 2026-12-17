@@ -56,5 +56,9 @@
       <default>true</default>
       <summary>Show the last 7 days in the dropdown menu</summary>
     </key>
+    <key name="business-days" type="b">
+      <default>false</default>
+      <summary>Leave Saturday and Sunday out of the last 7 days and their average</summary>
+    </key>
   </schema>
 </schemalist>

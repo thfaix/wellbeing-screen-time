@@ -171,7 +171,8 @@ class Indicator extends PanelMenu.Button {
 
     // The options from the preferences window: the Wellbeing icon, which
     // gauge (circle, bar or none), the time with its format, color, weight
-    // and size, and whether the dropdown lists the past days.
+    // and size, and whether the dropdown lists the past days, weekends
+    // included or not.
     applySettings(settings) {
         this._format = settings.get_string('time-format');
         this._mode = settings.get_string('gauge-mode');
@@ -185,6 +186,8 @@ class Indicator extends PanelMenu.Button {
         this._ring.visible = gauge === 'circle';
         this._panelBar.root.visible = gauge === 'bar';
         this._days.visible = settings.get_boolean('show-past-days');
+        this._businessDays = settings.get_boolean('business-days');
+        this._daysTitle.text = `Last ${PAST_DAYS} days${this._businessDays ? ' · weekdays' : ''}`;
     }
 
     _buildPopup() {
@@ -216,7 +219,8 @@ class Indicator extends PanelMenu.Button {
         // Past days, newest first.
         const days = this._days = new St.BoxLayout({...VERTICAL, style_class: 'wst-days'});
         const daysHeader = new St.BoxLayout({style_class: 'wst-row'});
-        daysHeader.add_child(new St.Label({text: `Last ${PAST_DAYS} days`, style_class: 'wst-section', x_expand: true}));
+        this._daysTitle = new St.Label({text: `Last ${PAST_DAYS} days`, style_class: 'wst-section', x_expand: true});
+        daysHeader.add_child(this._daysTitle);
         this._average = new St.Label({text: '', style_class: 'wst-caption'});
         daysHeader.add_child(this._average);
         days.add_child(daysHeader);
@@ -230,7 +234,7 @@ class Indicator extends PanelMenu.Button {
             dayRow.add_child(bar.root);
             dayRow.add_child(time);
             days.add_child(dayRow);
-            this._dayRows.push({name, bar, time});
+            this._dayRows.push({row: dayRow, name, bar, time});
         }
         popup.add_child(days);
 
@@ -291,20 +295,24 @@ class Indicator extends PanelMenu.Button {
         else
             this._todayCaption.text = `${formatDuration(todaySecs - limitSecs)} over`;
 
-        // Bars share one scale: the limit, or the longest day past it.
+        // Like the top bar gauge, each bar is full from the daily time on.
+        // With business days only, Saturday and Sunday are hidden and left
+        // out of the average.
         const past = this._dayRows.map((_, i) => {
             const [start, end] = dayBounds(now, i + 1);
+            const weekday = new Date(start * 1000).getDay();
+            const shown = !this._businessDays || (weekday !== 0 && weekday !== 6);
             const hasData = known && firstSecs !== null && firstSecs < end;
-            return {start, secs: hasData ? secondsBetween(spans, start, end) : null};
+            return {start, shown, secs: hasData ? secondsBetween(spans, start, end) : null};
         });
-        const scale = Math.max(limitSecs, ...past.map(d => d.secs ?? 0), 1);
-        past.forEach(({start, secs}, i) => {
+        past.forEach(({start, shown, secs}, i) => {
             const row = this._dayRows[i];
+            row.row.visible = shown;
             row.name.text = new Date(start * 1000).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric'});
             row.time.text = secs === null ? '—' : formatDuration(secs);
-            row.bar.setValue(secs === null ? 0 : secs / scale, level(secs ?? 0, limitSecs, this._mode));
+            row.bar.setValue(secs !== null && limitSecs > 0 ? secs / limitSecs : 0, level(secs ?? 0, limitSecs, this._mode));
         });
-        const withData = past.filter(d => d.secs !== null);
+        const withData = past.filter(d => d.shown && d.secs !== null);
         this._average.text = withData.length
             ? `avg ${formatDuration(withData.reduce((sum, d) => sum + d.secs, 0) / withData.length)}`
             : '';

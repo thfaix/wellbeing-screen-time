@@ -16,9 +16,12 @@ time: a limit to stay under, or a goal to reach.
   further past it, and the dropdown shows the time still to go.
 - **Dropdown** with today against the daily time (left or over, or to go in
   goal mode), the last 7 days as bars with their average, a link to
-  Settings › Wellbeing, and a cog for the preferences.
+  Settings › Wellbeing, and a cog for the preferences. Like the top bar gauge,
+  a day's bar is full once it reaches the daily time.
 - **Last 7 days on or off.** Hide the past days to keep the dropdown to today
   only.
+- **Business days only.** Leave Saturday and Sunday out of the last 7 days and
+  their average.
 - **Configurable** icon, gauge, gauge mode, time format (`08h40m` or `08:40`),
   text color (white or grey), bold text and font size.
 - **Private.** It reads the history GNOME already keeps on your machine;
@@ -90,6 +93,7 @@ gnome-extensions prefs wellbeing-screen-time@thfaix.github.io
 | Option | Choices | Default |
 |---|---|---|
 | Last 7 days | on / off | on |
+| Business days only | on / off | off |
 
 The daily time is the limit set in Settings › Wellbeing. When the limit itself
 is off, the extension still uses its value as a target for the gauge.
